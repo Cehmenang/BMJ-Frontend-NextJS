@@ -6,6 +6,63 @@ import { getSelectedCategories } from "@/action/kategori"
 import { getProductByBrand } from "@/action/product"
 import ProductsLayout from "@/components/product/ProductsLayout"
 
+import type { Metadata } from "next"
+import { cache } from "react"
+
+const getBrand = cache(getBrandByName)
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ brand: string }>
+  searchParams: Promise<{ page?: string; q?: string; kategori?: string; stock?: string; sort?: string }>
+}): Promise<Metadata> {
+  const { brand } = await params
+  const { page, q, kategori, stock, sort } = await searchParams
+
+  const brandResult = await getBrand(brand)
+  if (!brandResult?.brand) {
+    return { title: "Brand tidak ditemukan", robots: { index: false } }
+  }
+
+  const { name, description, image } = brandResult.brand
+
+  const title = `${name} - Alat Musik & Aksesoris Original`
+  const desc =
+    description?.trim().slice(0, 155) ||
+    `Belanja produk ${name} di Bandar Musik Jakarta. Pilihan alat musik dan aksesoris ${name} original, harga bersaing, siap kirim ke seluruh Indonesia.`
+
+  const path = `/brand/${encodeURIComponent(brand)}`
+  const imageUrl = `${process.env.NEXT_PUBLIC_SERVER_API}/storage/${image}`
+
+  const isFiltered = Boolean(q || kategori || stock || sort || (page && page !== "1"))
+
+  return {
+    title,
+    description: desc,
+    alternates: { canonical: path },
+    robots: isFiltered
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
+    openGraph: {
+      type: "website",
+      url: path,
+      siteName: "Bandar Musik Jakarta",
+      title: `${name} | Bandar Musik Jakarta`,
+      description: desc,
+      locale: "id_ID",
+      images: [{ url: imageUrl, alt: `Bandar Musik Jakarta - ${name}` }],
+    },
+    twitter: {
+      card: "summary",
+      title: `${name} | Bandar Musik Jakarta`,
+      description: desc,
+      images: [imageUrl],
+    },
+  }
+}
+
 export default async function BrandPage({
   params,
   searchParams,
@@ -19,6 +76,8 @@ export default async function BrandPage({
     stock?: string
   }>
 }) {
+
+  
   const { brand } = await params
   const { page, q, sort, kategori, stock } = await searchParams
 
@@ -31,7 +90,58 @@ export default async function BrandPage({
 
   const brandData = brandResult.brand
 
+  const siteUrl = "https://bandarmusikjakarta.com"
+const pageUrl = `${siteUrl}/brand/${encodeURIComponent(brand)}`
+const logoUrl = `${process.env.NEXT_PUBLIC_SERVER_API}/storage/${brandData.image}`
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#page`,
+      url: pageUrl,
+      name: `${brandData.name} - Alat Musik & Perlengkapan Recording Original Terlengkap Di Jakarta`,
+      description: brandData.description?.trim() || undefined,
+      inLanguage: "id-ID",
+      isPartOf: {
+        "@type": "WebSite",
+        name: "Bandar Musik Jakarta",
+        url: siteUrl,
+      },
+      about: { "@id": `${pageUrl}#brand` },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: result?.total ?? 0,
+      },
+    },
+    {
+      "@type": "Brand",
+      "@id": `${pageUrl}#brand`,
+      name: brandData.name,
+      logo: logoUrl,
+      image: logoUrl,
+      description: brandData.description?.trim() || undefined,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Beranda", item: siteUrl },
+        { "@type": "ListItem", position: 2, name: "Brand", item: `${siteUrl}/brand` },
+        { "@type": "ListItem", position: 3, name: brandData.name, item: pageUrl },
+      ],
+    },
+  ],
+}
+
   return (
+    <>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+      }}
+    />
     <div className="mt-[60px] min-h-screen bg-bg-site font-sans md:mt-[66px]">
       <div className="border-b border-dashed border-third/25 pb-8 md:pb-10">
         <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-8 md:px-14">
@@ -110,5 +220,6 @@ export default async function BrandPage({
         </div>
       )}
     </div>
+    </>
   )
 }

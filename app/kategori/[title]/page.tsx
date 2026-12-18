@@ -2,12 +2,52 @@ import Link from "next/link"
 import { getSelectedBrands } from "@/action/brand"
 import { getProductByCategory } from "@/action/product"
 import ProductsLayout from "@/components/product/ProductsLayout"
+import type { Metadata } from "next"
 
 function safeDecode(value: string) {
   try {
     return decodeURIComponent(value)
   } catch {
     return value
+  }
+}
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ title: string }>
+  searchParams: Promise<{ page?: string; q?: string; sort?: string; kategori?: string; stock?: string; brand?: string }>
+}): Promise<Metadata> {
+  const { title } = await params
+  const { page, q, sort, kategori, stock, brand } = await searchParams
+
+  const name = safeDecode(title)
+  const pageTitle = `${name} - Jual Alat Musik & Aksesoris Original`
+  const desc = `Belanja ${name} di Bandar Musik Jakarta. Pilihan produk ${name} original dari berbagai brand, harga bersaing, siap kirim ke seluruh Indonesia.`
+
+  const path = `/kategori/${encodeURIComponent(name)}`
+
+  const isFiltered = Boolean(q || sort || kategori || stock || brand || (page && page !== "1"))
+
+  return {
+    title: pageTitle,
+    description: desc,
+    alternates: { canonical: path },
+    robots: { index: !isFiltered, follow: true },
+    openGraph: {
+      type: "website",
+      url: path,
+      siteName: "Bandar Musik Jakarta",
+      title: `${name} | Bandar Musik Jakarta`,
+      description: desc,
+      locale: "id_ID",
+    },
+    twitter: {
+      card: "summary",
+      title: `${name} | Bandar Musik Jakarta`,
+      description: desc,
+    },
   }
 }
 
@@ -25,6 +65,7 @@ export default async function CategoryDetail({
     brand?: string
   }>
 }) {
+
   const { title } = await params
   const { page, q, sort, kategori, stock, brand } = await searchParams
 
@@ -34,8 +75,50 @@ export default async function CategoryDetail({
 
   const displayTitle = safeDecode(title)
   const initial = displayTitle.trim().charAt(0).toUpperCase()
+  const siteUrl = "https://bandarmusikjakarta.com"
+const pageUrl = `${siteUrl}/kategori/${encodeURIComponent(displayTitle)}`
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#page`,
+      url: pageUrl,
+      name: `${displayTitle} - Jual Alat Musik & Aksesoris Original`,
+      description: `Semua produk ${displayTitle} yang tersedia di Bandar Musik Jakarta.`,
+      inLanguage: "id-ID",
+      isPartOf: {
+        "@type": "WebSite",
+        name: "Bandar Musik Jakarta",
+        url: siteUrl,
+      },
+      breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: result?.total ?? 0,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Beranda", item: siteUrl },
+        { "@type": "ListItem", position: 2, name: "Kategori", item: `${siteUrl}/kategori` },
+        { "@type": "ListItem", position: 3, name: displayTitle, item: pageUrl },
+      ],
+    },
+  ],
+}
 
   return (
+    <>
+    <script
+  type="application/ld+json"
+  dangerouslySetInnerHTML={{
+    __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+  }}
+/>
     <div className="mt-[60px] min-h-screen bg-bg-site font-sans md:mt-[66px]">
       <div className="border-b border-dashed border-third/25 pb-8 md:pb-10">
         <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-8 md:px-14">
@@ -120,5 +203,6 @@ export default async function CategoryDetail({
         )}
       </div>
     </div>
+    </>
   )
 }
