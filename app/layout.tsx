@@ -5,111 +5,56 @@ import QuickAction from "@/components/quick/QuickAction";
 import LayoutFooter from "@/components/footer/LayoutFooter";
 import { Boldonse } from "next/font/google";
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "MusicStore",
-  "name": "Bandar Musik Jakarta",
-  "url": "https://www.bandarmusikjakarta.com",
-  "telephone": "+6281929290560",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Jl. Rajawali Selatan I No.26A, RT.3/RW.2, Gerbang Hitam, Kecamatan Sawah Besar, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta",
-    "addressLocality": "Jakarta Pusat",
-    "addressCountry": "ID",
-    "postalCode": "10720"
-  },
-  "openingHours": "Mo-Sa 10:00-20:00",
-  "priceRange": "$$",
-  "image": "https://www.bandarmusikjakarta.com/meta/BMJOG.webp",
-  "logo": "https://www.bandarmusikjakarta.com/meta/BMJOGSquare.webp",
-  "sameAs": [
-    "https://www.instagram.com/bandarmusikjakarta_bmj",
-    "https://wa.me/6281929290560"
-  ],
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": -6.146694, 
-    "longitude": 106.837833
-  }
-}
+const SITE_URL = "https://www.bandarmusikjakarta.com";
+const SITE_NAME = "Bandar Musik Jakarta";
+const TITLE = "Bandar Musik Jakarta - Toko Alat Musik & Audio Terlengkap di Jakarta";
+const DESCRIPTION =
+  "Toko alat musik di Jakarta Pusat: gitar, drum, keyboard & sound system 100% original. Harga bisa nego, beli di toko atau online.";
 
 export const metadata: Metadata = {
- 
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Bandar Musik Jakarta - Toko Alat Musik & Audio Terlengkap di Jakarta",
-    template: "%s | Bandar Musik Jakarta",
+    default: TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Toko alat musik terlengkap di Jakarta Pusat. Produk 100% Original, Harga Bagus, bisa nego. Belanja di toko atau online. Whatsapp: 081929290560.",
-  keywords: [
-    "toko musik jakarta",
-    "toko alat musik jakarta pusat",
-    "bandar musik jakarta",
-    "bmj musik",
-    "beli gitar jakarta",
-    "toko drum jakarta",
-    "keyboard jakarta",
-    "alat musik original jakarta",
-    "authorized dealer alat musik",
-    "toko musik rajawali jakarta",
-    "toko musik terpercaya",
-    "beli audio",
-    "sound system jakarta"
-  ],
-  authors: [{ name: "Bandar Musik Jakarta", url: "https://www.bandarmusikjakarta.com" }],
-  creator: "Bandar Musik Jakarta",
-  publisher: "Bandar Musik Jakarta",
-
-  alternates: {
-    canonical: "https://www.bandarmusikjakarta.com",
-    languages: {
-      "id-ID": "https://www.bandarmusikjakarta.com",
-    },
-  },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "music store",
+  referrer: "origin-when-cross-origin",
 
   openGraph: {
-    title: "Bandar Musik Jakarta - Toko Alat Musik & Audio Terlengkap di Jakarta",
-    description:
-      "Toko alat musik terlengkap di Jakarta Pusat. Produk 100% Original, harga kompetitif, bisa nego. Belanja di toko atau online.",
-    url: "https://www.bandarmusikjakarta.com",
-    siteName: "Bandar Musik Jakarta",
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: SITE_NAME,
     locale: "id_ID",
     type: "website",
     images: [
       {
-        url: "/meta/BMJOG.webp", // 1200x630px
+        url: "/meta/BMJOG.webp",
         width: 1200,
         height: 630,
-        alt: "Bandar Musik Jakarta - Toko Alat Musik Terlengkap di Jakarta Pusat",
+        alt: "Bandar Musik Jakarta - Toko Alat Musik di Jakarta Pusat",
       },
-      {
-        url: "/meta/BMJOGSquare.webp", // 600x600px (untuk FB)
-        width: 600,
-        height: 600,
-        alt: "Bandar Musik Jakarta",
-      },
+      { url: "/meta/BMJOGSquare.webp", width: 600, height: 600, alt: SITE_NAME },
     ],
   },
 
-
   twitter: {
     card: "summary_large_image",
-    title: "Bandar Musik Jakarta - Toko Alat Musik Terlengkap",
-    description:
-      "Toko alat musik terlengkap di Jakarta Pusat. Produk 100% Original, harga kompetitif.",
+    title: TITLE,
+    description: DESCRIPTION,
     images: ["/meta/BMJOG.webp"],
-    creator: "@bandarmusikjakarta_bmj",
-    site: "@bandarmusikjakarta_bmj",
   },
 
   robots: {
     index: true,
     follow: true,
-    nocache: false,
     googleBot: {
       index: true,
       follow: true,
-      noimageindex: false,
       "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,
@@ -117,30 +62,67 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: [
-      { url: "/meta/BMJOGSquare.png", sizes: "16x16", type: "image/png" },
-      { url: "/meta/BMJOGSquare.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: [
-      { url: "/meta/BMJFavSafari.png", sizes: "180x180", type: "image/png" },
-    ],
-    other: [
-      { rel: "mask-icon", url: "/meta/BMJFavSafari.svg", color: "#1a1a1a" },
-    ],
+    icon: [{ url: "/meta/BMJOGSquare.png", type: "image/png" }],
+    apple: [{ url: "/meta/BMJFavSafari.png", sizes: "180x180", type: "image/png" }],
+    other: [{ rel: "mask-icon", url: "/meta/BMJFavSafari.svg", color: "#1a1a1a" }],
   },
   manifest: "/site.webmanifest",
+};
 
-  category: "music store",
-  applicationName: "Bandar Musik Jakarta",
-  referrer: "origin-when-cross-origin",
-  metadataBase: new URL("https://www.bandarmusikjakarta.com"),
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "MusicStore",
+  name: SITE_NAME,
+  alternateName: "BMJ",
+  url: SITE_URL,
+  logo: `${SITE_URL}/meta/BMJOGSquare.webp`,
+  image: `${SITE_URL}/meta/BMJOG.webp`,
+  description: DESCRIPTION,
+  telephone: "+6281929290560",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Jl. Rajawali Selatan I No.26A, RT.3/RW.2",
+    addressLocality: "Jakarta Pusat",
+    addressRegion: "DKI Jakarta",
+    postalCode: "10720",
+    addressCountry: "ID",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: -6.1467131,
+    longitude: 106.837832,
+  },
+  // Cocokkan dengan jam buka asli toko
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "10:00",
+      closes: "19:30",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Saturday"],
+      opens: "10:00",
+      closes: "18:00",
+    },
+  ],
+  sameAs: [
+    "https://www.tokopedia.com/bandarmusikjakarta",
+    "https://www.instagram.com/bandarmusikjakarta_bmj",
+    "https://www.youtube.com/@bandarmusikjakarta_bmj",
+    "https://www.tiktok.com/@bandarmusikjakarta_bmj",
+  ],
+  priceRange: "$$",
+  paymentAccepted: "Cash, Credit Card, Debit Card, Transfer",
+  currenciesAccepted: "IDR",
 };
 
 const boldonse = Boldonse({
-  subsets: ['latin'],
-  variable: '--font-boldonse',
-  weight: '400',
-})
+  subsets: ["latin"],
+  variable: "--font-boldonse",
+  weight: "400",
+});
 
 export default function RootLayout({
   children,
@@ -148,74 +130,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
-          <link rel="dns-prefetch" href="https://server.bandarmusikjakarta.com" />
-          <link rel="preconnect" href="https://server.bandarmusikjakarta.com" crossOrigin={'anonymous'} />
-          <script defer src="https://analytics.bandarmusikjakarta.com/script.js" data-website-id="9b499a3d-a083-4aa8-8dbd-1a894483150c"></script>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}/>
+        <link rel="dns-prefetch" href="https://server.bandarmusikjakarta.com" />
+        <link rel="preconnect" href="https://server.bandarmusikjakarta.com" crossOrigin="anonymous" />
+        <script defer src="https://analytics.bandarmusikjakarta.com/script.js" data-website-id="9b499a3d-a083-4aa8-8dbd-1a894483150c"></script>
       </head>
-
-
       <body className={`font-poppins antialiased ${boldonse.variable}`}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "MusicStore",
-              name: "Bandar Musik Jakarta",
-              alternateName: "BMJ",
-              url: "https://www.bandarmusikjakarta.com",
-              logo: "https://www.bandarmusikjakarta.com/meta/BMJOGSquare.webp",
-              image: "https://www.bandarmusikjakarta.com/meta/BMJOG.webp",
-              description: "Toko alat musik terlengkap di Jakarta Pusat. Produk 100% Original, harga kompetitif, bisa nego.",
-              telephone: "+62081929290560",
-              address: {
-                "@type": "PostalAddress",
-                streetAddress: "Jl. Rajawali Selatan I No.26A, RT.3/RW.2",
-                addressLocality: "Jakarta Pusat",
-                addressRegion: "DKI Jakarta",
-                postalCode: "10720",
-                addressCountry: "ID",
-              },
-              geo: {
-                "@type": "GeoCoordinates",
-                latitude: -6.1467131,
-                longitude: 106.837832,
-              },
-              openingHoursSpecification: [
-                {
-                  "@type": "OpeningHoursSpecification",
-                  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                  opens: "10:00",
-                  closes: "19:30",
-                },
-                {
-                  "@type": "OpeningHoursSpecification",
-                  dayOfWeek: ["Saturday"],
-                  opens: "10:00",
-                  closes: "18:00",
-                },
-              ],
-              sameAs: [
-                "https://www.tokopedia.com/bandarmusikjakarta",
-                "https://www.instagram.com/bandarmusikjakarta_bmj",
-                "https://www.youtube.com/@bandarmusikjakarta_bmj",
-                "https://www.tiktok.com/@bandarmusikjakarta_bmj",
-              ],
-              priceRange: "$$",
-              paymentAccepted: "Cash, Credit Card, Debit Card, Transfer",
-              currenciesAccepted: "IDR",
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <LayoutNav/>
-        <div className="wrap">
-          {children}
-        </div>
-        <QuickAction/>
-        <LayoutFooter/>
+        <LayoutNav />
+        <div className="wrap">{children}</div>
+        <QuickAction />
+        <LayoutFooter />
       </body>
     </html>
   );

@@ -1,94 +1,97 @@
-"use server"
-
 import { getProductByUrl } from "@/action/product";
 import ProductDetail from "@/components/product/ProductDetail";
 import { IProduct } from "@/interface";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 
-const getProduct = cache(async (url: string) => getProductByUrl(url))
+type Props = { params: Promise<{ url: string }> };
 
-const stripHtml = (s = '') => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+const SITE_URL = "https://www.bandarmusikjakarta.com";
 
-export async function generateMetadata(
-  { params }: { params: Promise<{ url: string }> }
-): Promise<Metadata> {
-  const { url } = await params
+const getProduct = cache(async (url: string) => getProductByUrl(url));
 
-  let produk
+const stripHtml = (s = "") =>
+  s.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+// images bisa berupa string JSON atau sudah berbentuk array
+function getImageUrl(images: unknown): string | undefined {
   try {
-    produk = (await getProduct(url)).produk
-  } catch (err) {
-    console.error(err)
-    return { title: 'Produk tidak ditemukan', robots: { index: false } }
+    const parsed = typeof images === "string" ? JSON.parse(images) : images;
+    const path = parsed?.[0]?.[0];
+    return path ? `${process.env.METADATA_API}/storage/${path}` : undefined;
+  } catch {
+    return undefined;
   }
-  if (!produk) return { title: 'Produk tidak ditemukan', robots: { index: false } }
+}
 
-  let thumbnail: string | undefined
-  try {
-    thumbnail = JSON.parse(produk.images)?.[0]?.[0]
-  } catch {}
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { url } = await params;
+  const product = (await getProduct(url))?.produk;
+  if (!product) notFound();
 
-  const description = stripHtml(produk.description).slice(0, 160)
-  const image = thumbnail
-    ? `${process.env.METADATA_API}/storage/${thumbnail}`
-    : undefined
-  const canonical = `/produk/${url}` // sesuaikan dengan route kamu
+  const title = product.name;
+  const description =
+    stripHtml(product.description).slice(0, 160) ||
+    `Beli ${product.name} original di Bandar Musik Jakarta.`;
+  const image = getImageUrl(product.images);
+  const canonical = `/produk/${url}`;
 
   return {
-    title: produk.name,
+    title,
     description,
     alternates: { canonical },
     openGraph: {
-      type: 'website',
-      title: produk.name,
+      type: "website",
+      title,
       description,
       url: canonical,
-      siteName: 'Bandar Musik Jakarta',
-      locale: 'id_ID',
-      images: image ? [{ url: image, width: 1200, height: 630, alt: produk.name }] : [],
+      siteName: "Bandar Musik Jakarta",
+      locale: "id_ID",
+      images: image ? [{ url: image, alt: title }] : ["/meta/BMJOG.webp"],
     },
     twitter: {
-      card: 'summary_large_image',
-      title: produk.name,
+      card: "summary_large_image",
+      title,
       description,
-      images: image ? [image] : [],
+      images: [image ?? "/meta/BMJOG.webp"],
     },
-  }
+  };
 }
 
-export default async function ProductPage({ params }: { params: { url: string } }) {
-    const { url } = await params
-    const response = await getProductByUrl(url)
-    const product = response.produk as IProduct
+export default async function ProductPage({ params }: Props) {
+  const { url } = await params;
+  const product = (await getProduct(url))?.produk as IProduct | undefined;
+  if (!product) notFound();
 
-    const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: product.name,
-  description: stripHtml(product.description),
-  image: product.images[0][0],
-  offers: {
-    '@type': 'Offer',
-    priceCurrency: 'IDR',
-    price: product.offlinePrice,
-    availability: product.stock > 0
-      ? 'https://schema.org/InStock'
-      : 'https://schema.org/OutOfStock',
-    url: `${process.env.NEXT_PUBLIC_SITE_URL}/produk/${url}`,
-  },
-}
-
-    if(!product) return <h1>loading</h1>
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: stripHtml(product.description),
+    image: getImageUrl(product.images),
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "IDR",
+      price: product.offlinePrice,
+      availability:
+        product.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      url: `${SITE_URL}/produk/${url}`,
+    },
+  };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <main className="pt-[66px]">
-        {product && <ProductDetail product={product}/>}
+        <ProductDetail product={product} />
       </main>
     </>
   );

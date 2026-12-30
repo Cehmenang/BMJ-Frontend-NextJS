@@ -1,7 +1,7 @@
 // app/sitemap.ts
 import type { MetadataRoute } from "next";
 
-export const revalidate = 3600; // cache 1 jam, API Laravel tidak dihantam tiap Googlebot datang
+export const revalidate = 3600;
 
 const baseUrl = "https://www.bandarmusikjakarta.com";
 const sanitizeUrl = (url: string) => url.replace(/[^a-zA-Z0-9\-\/]/g, "-");
@@ -41,7 +41,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })
     );
 
-    // lastmod home = update produk paling baru, bukan "sekarang"
     const latest = produkUrls
       .map((u) => u.lastModified as Date | undefined)
       .filter(Boolean)
@@ -50,6 +49,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [{ url: baseUrl, lastModified: latest }, ...kategoriUrls, ...produkUrls];
   } catch (err) {
     console.error("sitemap error:", err);
-    return [{ url: baseUrl }]; // jangan 500, Google bisa menandai sitemap error
+    return [{ url: baseUrl }]; 
   }
 }
