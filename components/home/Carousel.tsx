@@ -5,16 +5,16 @@ import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 
 const SLIDES = [
   {
-    id: 0,
-    tag: "Seri Terbaru",
-    title: "Fena",
-    titleEm: "Dencas",
-    sub: "Kini Hadir Gitar Fena Signature dari Denny Chasmala",
-    cta: "Belanja Sekarang",
-    href: "/produk/fena-dencas-producer-series-signature-denny-chasmala-electric-guitar",
-    bg: "/fenadencas.webp",
-    glow: "radial-gradient(ellipse 80% 60% at 70% 40%, rgba(249,173,82,0.18) 0%, transparent 70%)",
-  },
+  id: 1,
+  tag: "Seri Terbaru",
+  title: "Valeton",
+  titleEm: "VDS Series",
+  sub: "Multi-Efek & Amp Modeling Praktis untuk Latihan sampai Manggung",
+  cta: "Belanja Sekarang",
+  href: "/produk/valeton-vds-1d-digital-delay-and-reverb-pedal-effects",
+  bg: "/valeton-vds.webp",
+  glow: "radial-gradient(ellipse 80% 60% at 70% 40%, rgba(249,173,82,0.18) 0%, transparent 70%)",
+},
   {
     id: 2,
     tag: "Signature",
